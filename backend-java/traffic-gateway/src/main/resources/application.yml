@@ -1,0 +1,40 @@
+server:
+  port: 8080
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: traffic-service
+          uri: lb://traffic-service
+          predicates:
+            - Path=/api/traffic/**
+          filters:
+            - StripPrefix=1
+        - id: python-ai
+          uri: http://${AI_HOST:127.0.0.1}:${AI_PORT:8000}
+          predicates:
+            - Path=/api/ai/**
+          filters:
+            - StripPrefix=1
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,gateway
+  endpoint:
+    health:
+      show-details: always
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+info:
+  app: ${spring.application.name}
+  version: 1.0.0
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%traceId] %-5level %logger{36} - %msg%n"
